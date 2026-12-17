@@ -1,4 +1,4 @@
-# poker
+# poker-coach
 
 A coaching system for PokerNow home games. It exists to learn your personal leaks:
 each session's hands are reviewed blind, and the mistakes that recur become named
