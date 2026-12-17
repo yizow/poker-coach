@@ -1,0 +1,92 @@
+{
+  "name": "proxy_turn_deep_test",
+  "format": {
+    "game": "NLHE",
+    "players_dealt": 8,
+    "stakes": {
+      "sb_bb": 0.5,
+      "bb_bb": 1.0,
+      "ante_bb": 0.5
+    },
+    "note": "HU PROXY for H3 turn. Real spot was 3-way (HJ folded to the jam). Board 4 cards = turn solve."
+  },
+  "spot": {
+    "description": "HU proxy: CO (IP) vs UTG+1 (OOP) on the turn A-Q-T-6 with three clubs. Pot 85.5bb, 67.4bb behind (SPR 0.8). Ranges are hand-built proxies, not charted.",
+    "board": "Ac,Qs,Tc,6c",
+    "pot_bb": 85.5,
+    "effective_stack_bb": 209.75,
+    "positions": {
+      "IP": "CO",
+      "OOP": "UTG+1"
+    },
+    "hero": {
+      "position": "IP",
+      "hand": "QTo",
+      "node_path": [
+        "CHECK"
+      ]
+    }
+  },
+  "ranges": {
+    "ip": "ranges/proxy_hero_co_turn.txt",
+    "oop": "ranges/proxy_villain_utg1_turn.txt"
+  },
+  "tree": {
+    "bet_sizes": {
+      "oop": {
+        "turn": {
+          "bet": [
+            50,
+            75
+          ],
+          "raise": [
+            60
+          ]
+        },
+        "river": {
+          "bet": [
+            50,
+            75
+          ],
+          "raise": [
+            60
+          ]
+        }
+      },
+      "ip": {
+        "turn": {
+          "bet": [
+            33,
+            75
+          ],
+          "raise": [
+            60
+          ]
+        },
+        "river": {
+          "bet": [
+            50,
+            75
+          ],
+          "raise": [
+            60
+          ]
+        }
+      }
+    },
+    "allin_threshold": 0.67
+  },
+  "solver": {
+    "threads": 20,
+    "max_iteration": 600,
+    "accuracy": 0.5,
+    "print_interval": 25,
+    "dump_rounds": 2,
+    "use_isomorphism": 1
+  },
+  "multiway_proxy": {
+    "enabled": true,
+    "villains": 1,
+    "note": "3-way in reality. HJ checked then folded to the jam. Treat as upper bound on aggression."
+  }
+}

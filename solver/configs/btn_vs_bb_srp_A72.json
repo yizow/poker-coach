@@ -1,0 +1,48 @@
+{
+  "name": "btn_vs_bb_srp_A72",
+  "format": {
+    "game": "NLHE",
+    "players_dealt": 8,
+    "stakes": {"sb_bb": 0.5, "bb_bb": 1.0, "ante_bb": 0.5},
+    "note": "10NL, 8-max, 0.5bb ante per player, 100bb effective."
+  },
+  "spot": {
+    "description": "BTN vs BB single-raised pot, flop Ah 7d 2c, 100bb effective. Preflop: BTN opens 2.5bb, BB calls.",
+    "board": "Ah,7d,2c",
+    "pot_bb": 9.5,
+    "effective_stack_bb": 100.0,
+    "positions": {"IP": "BTN", "OOP": "BB"},
+    "hero": {"position": "IP", "hand": "KcQc", "node_path": ["CHECK"]}
+  },
+  "ranges": {
+    "ip": "ranges/user_btn_open.txt",
+    "oop": "ranges/user_bb_call_vs_btn.txt"
+  },
+  "tree": {
+    "bet_sizes": {
+      "oop": {
+        "flop":  {"bet": [33], "raise": [60]},
+        "turn":  {"bet": [50], "raise": [60]},
+        "river": {"bet": [50], "raise": [60]}
+      },
+      "ip": {
+        "flop":  {"bet": [33], "raise": [60]},
+        "turn":  {"bet": [50], "raise": [60]},
+        "river": {"bet": [50], "raise": [60]}
+      }
+    },
+    "allin_threshold": 0.67
+  },
+  "solver": {
+    "threads": 20,
+    "max_iteration": 80,
+    "accuracy": 1.5,
+    "print_interval": 20,
+    "dump_rounds": 2,
+    "use_isomorphism": 1
+  },
+  "multiway_proxy": {
+    "enabled": false,
+    "note": "Heads-up solve; multiway overcallers are not modelled."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "ask": [
+      "Edit(coaching/leaks.md)",
+      "Edit(review/overrides.md)"
+    ]
+  }
+}

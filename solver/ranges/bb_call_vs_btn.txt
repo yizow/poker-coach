@@ -1,0 +1,6 @@
+# BB calling range vs a BTN open (for the SRP example) — 100bb, 8-max.
+# OOP = BB (player 1).  A deliberately wide, capped flatting range.
+22,33,44,55,66,77,88,99,TT
+A2s,A3s,A4s,A5s,A6s,A7s,A8s,A9s,ATs,AJs,AQs
+K8s,K9s,KTs,KJs,KQs,Q8s,Q9s,QTs,QJs,J8s,J9s,JTs,T8s,T9s,98s,97s,87s,76s,65s,54s
+A9o,ATo,AJo,AQo,KTo,KJo,KQo,QTo,QJo,JTo

@@ -1,0 +1,7 @@
+texassolver-ev.patch is a modification of TexasSolver
+(https://github.com/bupticybee/TexasSolver), console branch, commit 02c8021,
+which is licensed under the GNU Affero General Public License v3.0. The patch
+is therefore distributed under AGPL-3.0; the full text is in
+LICENSE-AGPL-3.0 in this directory.
+
+Everything else in this repository is MIT-licensed; see ../../LICENSE.

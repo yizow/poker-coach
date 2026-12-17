@@ -1,0 +1,239 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 3b95318..65d21de 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -79,8 +79,7 @@ include_directories(ext/fmt/include ext/fmt)
+ add_subdirectory(ext/fmt/)
+ 
+ # ppybind11
+-include_directories(ext/pybind11/include)
+-add_subdirectory(ext/pybind11)
++# pybind11 not needed for console build
+ 
+ include_directories(include)
+ 
+@@ -109,9 +108,7 @@ add_library(TexasSolver
+ target_link_libraries(TexasSolver fmt)
+ #target_link_libraries(TexasSolver ${Boost_LIBRARIES})
+ 
+-add_executable(test test/test.cpp)
+ add_executable(console_solver src/console.cpp)
+-target_link_libraries(test gtest TexasSolver)
+ target_link_libraries(console_solver TexasSolver)
+ 
+ #set_property(SOURCE swig/PokerSolver.i PROPERTY CPLUSPLUS ON)
+diff --git a/include/solver/PCfrSolver.h b/include/solver/PCfrSolver.h
+index 3bcfcf2..8e7864a 100644
+--- a/include/solver/PCfrSolver.h
++++ b/include/solver/PCfrSolver.h
+@@ -117,6 +117,7 @@ private:
+     GameTreeNode::GameRound root_round;
+     GameTreeNode::GameRound split_round;
+     bool distributing_task;
++    bool collecting_statics = false;
+     float accuracy;
+     bool use_isomorphism;
+ 
+diff --git a/include/trainable/DiscountedCfrTrainable.h b/include/trainable/DiscountedCfrTrainable.h
+index 2c0fd34..293f07f 100644
+--- a/include/trainable/DiscountedCfrTrainable.h
++++ b/include/trainable/DiscountedCfrTrainable.h
+@@ -23,6 +23,7 @@ private:
+     // TODO 這裏能不能减肥
+     vector<float> r_plus_sum;
+     vector<float> cum_r_plus;
++    vector<float> evs;
+     //vector<float> cum_r_plus_sum;
+     //vector<float> current_strategy;
+     //vector<float> average_strategy;
+@@ -41,6 +42,10 @@ public:
+ 
+     json dump_strategy(bool with_state) override;
+ 
++    void setEv(const vector<float>& evs) override;
++
++    json dump_evs() override;
++
+ private:
+ 
+     const vector<float> getcurrentStrategyNoCache();
+diff --git a/include/trainable/Trainable.h b/include/trainable/Trainable.h
+index b30f880..fc1bed5 100644
+--- a/include/trainable/Trainable.h
++++ b/include/trainable/Trainable.h
+@@ -5,6 +5,7 @@
+ #ifndef TEXASSOLVER_TRAINABLE_H
+ #define TEXASSOLVER_TRAINABLE_H
+ #include <vector>
++#include <stdexcept>
+ #include "json.hpp"
+ using namespace std;
+ using json = nlohmann::json;
+@@ -20,6 +21,9 @@ public:
+     virtual void updateRegrets(const vector<float>& regrets,int iteration_number,const vector<float>& reach_probs) = 0;
+     virtual void copyStrategy(shared_ptr<Trainable> other_trainable) = 0;
+     virtual json dump_strategy(bool with_state) = 0;
++    // Optional EV reporting (implemented by DiscountedCfrTrainable).
++    virtual void setEv(const vector<float>& evs) { throw runtime_error("setEv not implemented for this trainable"); }
++    virtual json dump_evs() { throw runtime_error("dump_evs not implemented for this trainable"); }
+     virtual TrainableType get_type() = 0;
+ };
+ 
+diff --git a/src/solver/PCfrSolver.cpp b/src/solver/PCfrSolver.cpp
+index 49bd7ce..20264d4 100644
+--- a/src/solver/PCfrSolver.cpp
++++ b/src/solver/PCfrSolver.cpp
+@@ -425,7 +425,11 @@ PCfrSolver::actionUtility(int player, shared_ptr<ActionNode> node, const vector<
+     }
+ #endif
+ 
+-    const vector<float> current_strategy = trainable->getcurrentStrategy();
++    // During the final statistics pass, evaluate the AVERAGE strategy so the
++    // dumped EVs correspond to the dumped (average-strategy) frequencies.
++    const vector<float> current_strategy =
++            this->collecting_statics ? trainable->getAverageStrategy()
++                                     : trainable->getcurrentStrategy();
+ #ifdef DEBUG
+     if (current_strategy.size() != actions.size() * node_player_private_cards.size()) {
+         node->printHistory();
+@@ -511,7 +515,7 @@ PCfrSolver::actionUtility(int player, shared_ptr<ActionNode> node, const vector<
+             }
+         }
+ 
+-        if(!this->distributing_task) {
++        if(!this->distributing_task && !this->collecting_statics) {
+             if (iter > this->warmup) {
+                 trainable->updateRegrets(regrets, iter + 1, reach_probs);
+             }/*else if(iter < this->warmup){
+@@ -534,6 +538,48 @@ PCfrSolver::actionUtility(int player, shared_ptr<ActionNode> node, const vector<
+                 }
+             }
+         }
++
++        // Collect per-action EVs for reporting.  Mirrors the GUI build's
++        // setEv() logic; runs at print intervals and during the final
++        // statistics pass so the dumped values are current.
++        if(this->collecting_statics || (iter != 0 && iter % this->print_interval == 0 && iter >= this->warmup)){
++            float oppo_sum = 0;
++            vector<float> oppo_card_sum = vector<float>(52);
++            fill(oppo_card_sum.begin(),oppo_card_sum.end(),0);
++
++            const vector<PrivateCards>& oppo_hand = playerHands(oppo);
++            for(std::size_t i = 0;i < oppo_hand.size();i ++){
++                oppo_card_sum[oppo_hand[i].card1] += reach_probs[i];
++                oppo_card_sum[oppo_hand[i].card2] += reach_probs[i];
++                oppo_sum += reach_probs[i];
++            }
++
++            const vector<PrivateCards>& player_hand = playerHands(player);
++            vector<float> evs(actions.size() * node_player_private_cards.size(),0.0);
++            bool evs_ok = true;
++            for (std::size_t action_id = 0; action_id < actions.size(); action_id++) {
++                if((all_action_utility)[action_id].size() != node_player_private_cards.size()){ evs_ok = false; break; }
++                for (std::size_t hand_id = 0; hand_id < node_player_private_cards.size(); hand_id++) {
++                    float one_ev = (all_action_utility)[action_id][hand_id];
++
++                    int oppo_same_card_ind = this->pcm.indPlayer2Player(player,oppo,hand_id);
++                    float plus_reach_prob;
++                    const PrivateCards& one_player_hand = player_hand[hand_id];
++                    if(oppo_same_card_ind == -1){
++                        plus_reach_prob = 0;
++                    }else{
++                        plus_reach_prob = reach_probs[oppo_same_card_ind];
++                    }
++
++                    float rp_sum = (oppo_sum - oppo_card_sum[one_player_hand.card1]
++                                    - oppo_card_sum[one_player_hand.card2]
++                                    + plus_reach_prob);
++                    evs[hand_id + action_id * node_player_private_cards.size()] =
++                            (rp_sum > 0) ? one_ev / rp_sum : 0.0f;
++                }
++            }
++            if(evs_ok) trainable->setEv(evs);
++        }
+     }
+     return payoffs;
+ 
+@@ -767,6 +813,15 @@ void PCfrSolver::train() {
+             //begintime = timeSinceEpochMillisec();
+         }
+     }
++    // Final statistics pass: refresh strategies/EVs for every node without
++    // mutating the trained regrets.
++    this->collecting_statics = true;
++    for(int player_id = 0; player_id < this->player_number; player_id ++) {
++        this->round_deal = vector<int>{-1,-1,-1,-1};
++        cfr(player_id, this->tree->getRoot(), reach_probs[1 - player_id],
++            this->iteration_number, this->initial_board_long, 0);
++    }
++    this->collecting_statics = false;
+     if(!this->logfile.empty()) {
+         fileWriter.flush();
+         fileWriter.close();
+@@ -861,6 +916,14 @@ void PCfrSolver::reConvertJson(const shared_ptr<GameTreeNode>& node,json& strate
+ 
+             }
+             PCfrSolver::filterColliding((*retval)["strategy"],current_board_long);
++            if(trainable->get_type() == Trainable::DISCOUNTED_CFR_TRAINABLE){
++                (*retval)["evs"] = trainable->dump_evs();
++                for(vector<int> one_exchange:exchange_color_list){
++                    int rank1 = one_exchange[0];
++                    int rank2 = one_exchange[1];
++                    this->exchangeRange((*retval)["evs"]["evs"],rank1,rank2,one_node);
++                }
++            }
+         }
+         (*retval)["node_type"] = "action_node";
+ 
+diff --git a/src/trainable/DiscountedCfrTrainable.cpp b/src/trainable/DiscountedCfrTrainable.cpp
+index 64399bb..d12e319 100644
+--- a/src/trainable/DiscountedCfrTrainable.cpp
++++ b/src/trainable/DiscountedCfrTrainable.cpp
+@@ -11,6 +11,7 @@ DiscountedCfrTrainable::DiscountedCfrTrainable(vector<PrivateCards> *privateCard
+     this->action_number = action_node.getChildrens().size();
+     this->card_number = privateCards->size();
+ 
++    this->evs = vector<float>(this->action_number * this->card_number, 0.0);
+     this->r_plus = vector<float>(this->action_number * this->card_number);
+     this->r_plus_sum = vector<float>(this->card_number);
+ 
+@@ -154,6 +155,39 @@ json DiscountedCfrTrainable::dump_strategy(bool with_state) {
+     return std::move(retjson);
+ }
+ 
++void DiscountedCfrTrainable::setEv(const vector<float>& evs){
++    if(evs.size() != this->evs.size()) throw runtime_error("size mismatch in discountcfrtrainable setEv");
++    for(std::size_t i = 0;i < evs.size();i ++) if(evs[i] == evs[i]) this->evs[i] = evs[i];
++}
++
++json DiscountedCfrTrainable::dump_evs() {
++    json evs;
++    const vector<float>& average_evs = this->evs;
++    vector<GameActions>& game_actions = action_node.getActions();
++    vector<string> actions_str;
++    for(GameActions& one_action:game_actions) {
++        actions_str.push_back(
++                one_action.toString()
++        );
++    }
++
++    for(std::size_t i = 0;i < this->privateCards->size();i ++){
++        PrivateCards& one_private_card = (*this->privateCards)[i];
++        vector<float> one_evs(this->action_number);
++
++        for(int j = 0;j < this->action_number;j ++){
++            std::size_t evs_index = j * this->privateCards->size() + i;
++            one_evs[j] = average_evs[evs_index];
++        }
++        evs[fmt::format("{}",one_private_card.toString())] = one_evs;
++    }
++
++    json retjson;
++    retjson["actions"] = std::move(actions_str);
++    retjson["evs"] = std::move(evs);
++    return std::move(retjson);
++}
++
+ Trainable::TrainableType DiscountedCfrTrainable::get_type() {
+     return DISCOUNTED_CFR_TRAINABLE;
+ }

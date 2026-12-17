@@ -1,0 +1,29 @@
+# Python environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+
+# Session data: real PokerNow exports and everything derived from them.
+# Per-session hands, PHH, packets, reviews and stats live under sessions/.
+sessions/
+hh/
+
+# Old pre-migration system snapshot
+archive/
+
+# Solver scratch — raw trees are tens of MB each, and safe to delete
+solver/work/
+
+# Local Claude Code overrides (machine-specific; never commit)
+.claude/settings.local.json
+
+# Personal charts — not distributed; placeholders only
+solver/ranges/user_*.txt
+solver/ranges/proxy_*.txt
+solver/ranges/COMPARISON.md
+
+# Personal coaching state — local only
+coaching/leaks.md
+
+# OS noise
+.DS_Store

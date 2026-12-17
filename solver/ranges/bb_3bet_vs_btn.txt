@@ -1,0 +1,7 @@
+# BB 3-bet range vs a BTN open — 100bb, 8-max, 0.5bb ante.
+# OOP = BB (player 1).  Format: comma-separated classes, optional :weight.
+QQ,KK,AA,AK
+AQs,AJs,ATs,KQs,KJs,QJs
+A5s,A4s,A3s,A2s,KTs,QTs,JTs,T9s,98s,87s,76s,65s
+AQo,AJo,KQo,KJo
+TT:0.5,99:0.25,A9s:0.5

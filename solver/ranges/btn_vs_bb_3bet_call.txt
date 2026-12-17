@@ -1,0 +1,8 @@
+# BTN calling range vs a BB 3-bet — 100bb, 8-max, 0.5bb ante.
+# Baseline constructed from standard 10NL pool assumptions (see ranges/README.md).
+# IP = BTN (player 0).  Format: comma-separated classes, optional :weight.
+22,33,44,55,66,77,88,99,TT
+A2s,A3s,A4s,A5s,A6s,A7s,A8s,A9s,ATs,AJs,AQs
+KTs,KJs,KQs,QTs,QJs,JTs,T9s,98s,87s,76s,65s,54s
+ATo,AJo,AQo,KJo,KQo,QJo
+AK:0.25,QQ:0.25

@@ -1,0 +1,6 @@
+# BTN single-raise open range (for the SRP example) — 100bb, 8-max.
+# IP = BTN (player 0).
+22,33,44,55,66,77,88,99,TT,JJ,QQ,KK,AA
+A2s,A3s,A4s,A5s,A6s,A7s,A8s,A9s,ATs,AJs,AQs,AKs
+K9s,KTs,KJs,KQs,Q9s,QTs,QJs,J9s,JTs,T9s,98s,87s,76s,65s,54s
+ATo,AJo,AQo,AKo,KJo,KQo,QJo,JTo

@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "spot": {
+    "description": "3-bet pot, SB (OOP) vs CO (IP) at the turn on 8sQhKhJh. Preflop: CO opens 4, BTN calls, SB 3-bets to 16, CO calls. Flop 8sQhKh checked through. Turn J. Pot 37, hero 129 behind, CO 63 - effective SPR 1.7. Hero holds KdTh: pair of kings, flush draw (four hearts), open-ended straight draw. Ranges are hand-built proxies, not charted; they are the same sets used for the flop solve, which is defensible because nobody folded on the flop.",
+    "board": "8s,Qh,Kh,Jh",
+    "pot_bb": 37.0,
+    "effective_stack_bb": 81.5,
+    "positions": {
+      "IP": "CO",
+      "OOP": "SB"
+    },
+    "hero": {
+      "position": "OOP",
+      "hand": "KdTh",
+      "node_path": []
+    }
+  },
+  "solver": {
+    "solver": "TexasSolver v0.2.0 console (patched: per-action EV dump)",
+    "device": "CPU (OpenMP)",
+    "threads": 20,
+    "iterations_run": 76,
+    "exploitability_pct": 0.3343103,
+    "solve_seconds": 5.9,
+    "raw_tree": "solver/work/sb3bet_turn_KTo_QKJh/raw_tree.json"
+  },
+  "node": {
+    "path": [],
+    "position": "OOP",
+    "actions": [
+      "CHECK",
+      "BET 19.000000",
+      "BET 28.000000",
+      "BET 46.000000"
+    ]
+  },
+  "hero": {
+    "hand": "KdTh",
+    "matched_combos": [
+      "KdTh"
+    ],
+    "ev_basis": "big blinds, measured at this decision node (pot is winnable); solver net EV + 18.50bb committed",
+    "actions": [
+      {
+        "action": "CHECK",
+        "raw": "CHECK",
+        "frequency": 0.6255,
+        "ev_bb": 25.329,
+        "net_ev_bb": 6.829
+      },
+      {
+        "action": "BET",
+        "raw": "BET 19.000000",
+        "amount_bb": 19.0,
+        "size_pct_pot": 51.4,
+        "frequency": 0.3733,
+        "ev_bb": 25.19,
+        "net_ev_bb": 6.69
+      },
+      {
+        "action": "BET",
+        "raw": "BET 28.000000",
+        "amount_bb": 28.0,
+        "size_pct_pot": 75.7,
+        "frequency": 0.0009,
+        "ev_bb": 24.739,
+        "net_ev_bb": 6.239
+      },
+      {
+        "action": "BET",
+        "raw": "BET 46.000000",
+        "amount_bb": 46.0,
+        "size_pct_pot": 124.3,
+        "frequency": 0.0003,
+        "ev_bb": 23.574,
+        "net_ev_bb": 5.074
+      }
+    ],
+    "strategy_ev_bb": 25.276
+  },
+  "range": {
+    "ev_bb": 18.67,
+    "combos_used": 125,
+    "method": "strategy EV averaged over the hero range at this node; weighted by range weight x combo count (card-removal aware), measured at the decision node"
+  },
+  "multiway": {
+    "is_hu_solve": true,
+    "proxy_enabled": false,
+    "villains": 1,
+    "warning": "Genuinely heads-up postflop. Only the preflop ranges are approximations."
+  },
+  "caveats": [
+    "Heads-up only: TexasSolver cannot solve multiway pots.",
+    "Bet-size tree is fixed before solving; sizes not in the tree are not evaluated.",
+    "Preflop ranges are inputs. Replace solver/ranges/*.txt with your charts; wrong ranges = wrong output.",
+    "Opponent range used: ranges/proxy_ip_co_call3bet_flop.txt",
+    "Pot includes dead ante/blind money via set_pot; TexasSolver treats it as symmetric contributions, so remaining stacks are off by (pot - 2*matched_contribution)/2.",
+    "EVs are in big blinds; exploitability is percent of pot."
+  ],
+  "readout": "On 8\u2660 Q\u2665 K\u2665 J\u2665, SB (OOP) with K\u2666T\u2665: CHECK 63%, EV 25.33bb; BET 19.00bb (51% pot) 37%, EV 25.19bb; BET 28.00bb (76% pot) 0%, EV 24.74bb; BET 46.00bb (124% pot) 0%, EV 23.57bb. Strategy EV for this hand: 25.28bb. Whole-range EV at this node: 18.67bb. Solve quality: 0.33% exploitability after 76 iterations (6s). HEADS-UP solve only: TexasSolver is not multiway, so treat these bet/bluff frequencies as an upper bound in 3-way+ pots. Preflop ranges and the bet-size tree are inputs; wrong ranges = wrong output."
+}
