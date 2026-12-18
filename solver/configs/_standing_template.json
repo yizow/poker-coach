@@ -1,0 +1,47 @@
+{
+  "name": "standing_template",
+  "format": {
+    "game": "NLHE",
+    "players_dealt": 6,
+    "stakes": {"sb_bb": 0.5, "bb_bb": 1.0, "ante_bb": 0.0}
+  },
+  "spot": {
+    "description": "Standing size template - copy and replace the spot.",
+    "board": "Ah,Kd,4c",
+    "pot_bb": 26.5,
+    "effective_stack_bb": 100.0,
+    "positions": {"IP": "BTN", "OOP": "BB"},
+    "hero": {"position": "IP", "hand": "KcQs", "node_path": ["CHECK"]}
+  },
+  "ranges": {
+    "ip": "ranges/btn_vs_bb_3bet_call.txt",
+    "oop": "ranges/bb_3bet_vs_btn.txt"
+  },
+  "tree": {
+    "bet_sizes": {
+      "oop": {
+        "flop":  {"bet": [33, 66, 125], "raise": [60]},
+        "turn":  {"bet": [33, 75, 125], "raise": [60]},
+        "river": {"bet": [33, 75, 125], "raise": [60]}
+      },
+      "ip": {
+        "flop":  {"bet": [33, 66, 125], "raise": [60]},
+        "turn":  {"bet": [33, 75, 125], "raise": [60]},
+        "river": {"bet": [33, 75, 125], "raise": [60]}
+      }
+    },
+    "allin_threshold": 0.67
+  },
+  "solver": {
+    "threads": 20,
+    "max_iteration": 400,
+    "accuracy": 0.5,
+    "print_interval": 50,
+    "dump_rounds": 2,
+    "use_isomorphism": 1
+  },
+  "multiway_proxy": {
+    "enabled": false,
+    "note": "Heads-up postflop only. Ranges are inputs; wrong ranges = wrong output."
+  }
+}

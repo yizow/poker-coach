@@ -132,6 +132,16 @@ files at those names. **Wrong ranges = wrong output.**
   CLI has no way to disable it; `allin_threshold` filters tiny all-ins.
 - `raise_limit` is fixed at 4 by the console CLI.
 
+### Standing size tree (project default)
+
+Start new spots from `configs/_standing_template.json`:
+
+| Street | Bet sizes (% pot) | Raise |
+|---|---|---|
+| Flop | 33 / 66 / 125 | 60 |
+| Turn | 33 / 75 / 125 | 60 |
+| River | 33 / 75 / 125 | 60 |
+
 ---
 
 ## 4. Output contract

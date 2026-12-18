@@ -97,12 +97,17 @@ It is the only place a solve happens; the pipeline never runs one.
 - **Cost:** ~1.3GB/60s at 100bb, ~4.8GB/167s at 300bb. One spot at a time, and
   only when the spot genuinely turns on frequencies.
 - **What comes back is frequencies, not a verdict.** Report the gap between the
-  chosen action's EV and the best action's, in bb, and nothing more.
+  chosen action's EV and the best action's, in bb. Then show how the **range**
+  plays the node, not just the hero's hand: group by made-hand class / key
+  blocker, give each group's modal action, and show a split only when the top
+  two actions are close. Include hands the hero does not hold — the point is to
+  learn how the range behaves.
 - Configs live in `solver/configs/`. Copy the closest existing one rather than
   starting from scratch; the depth200/depth300 KQ configs are the templates for
   deep stacks.
-- Do not hand the student a chart. Settle the verdict with the solve, then coach
-  the mechanism the way everything else is coached.
+- Do not hand the student a per-combo chart. A compact group-level summary is
+  the teaching tool; settle the verdict with the solve, then coach the mechanism
+  the way everything else is coached.
 
 ## End of session
 
