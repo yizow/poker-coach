@@ -297,7 +297,7 @@ def process_hand(h: dict, hero_name: str) -> dict:
         'hand_id': h['hand_id'],
         'time': h['time'],
         'game': 'NLHE',
-        'stakes': {'sb': 1, 'bb': 1},
+        'stakes': None,  # filled in main() from the export's blind posts
         'dealer': h['dealer'],
         'players': players,
         'hero': hero_name if hero_in else None,
@@ -331,6 +331,20 @@ def main() -> int:
 
     raw_hands = load_hands(args.raw)
     hands = [process_hand(h, args.hero) for h in raw_hands]
+
+    # Stakes come from the export itself, not a hardcoded value. A short stack
+    # can post a partial blind, so take the largest post seen for each blind;
+    # that is the session's blind level. (pokernow_to_phh.py derives the bb unit
+    # from the same posts, so this field is metadata only.)
+    def max_post(kind: str):
+        amounts = [a['amount'] for h in hands for s in h['streets']
+                   if s['street'] == 'preflop'
+                   for a in s['actions'] if a['action'] == kind]
+        return max(amounts) if amounts else None
+
+    stakes = {'sb': max_post('post_sb'), 'bb': max_post('post_bb')}
+    for h in hands:
+        h['stakes'] = stakes
 
     if args.jsonl:
         with open(args.jsonl, 'w', encoding='utf-8') as f:

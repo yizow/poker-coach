@@ -1,6 +1,6 @@
 # poker
 
-Coaching system for a live 1/1 home game. Every session is one directory:
+Coaching system for a live home game. Every session is one directory:
 
 ```
 sessions/session_<date>/
