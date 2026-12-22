@@ -38,9 +38,9 @@ def made_hand(board, hero):
         return None
 
 
-def build(path):
+def build(path, hero_name=phh_replay.DEFAULT_HERO):
     """Decisions for the hero, derived from the single replay trace."""
-    tr = phh_replay.trace(path)
+    tr = phh_replay.trace(path, hero_name)
     hero = tr["hero"]
     if hero is None:
         raise SystemExit("no hero in this hand")
@@ -116,10 +116,10 @@ def verified_map(report_path):
             for h in r.get("hands", [])}
 
 
-def render(path, vmap, built=None):
+def render(path, vmap, built=None, hero_name=phh_replay.DEFAULT_HERO):
     h = phh_replay.load(path)
     hand_no = h.get("hand")
-    r = built if built is not None else build(path)
+    r = built if built is not None else build(path, hero_name)
     # The big blind, not the largest forced post: a straddle is always larger
     # than the blind it straddles, and it is not the unit.
     blinds = list(h.get("blinds_or_straddles") or [])
@@ -185,11 +185,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--phh", help="one PHH file, rendered to stdout")
     ap.add_argument("--session", help="session directory, e.g. sessions/session_2026-12-11")
+    ap.add_argument("--hero", default=phh_replay.DEFAULT_HERO,
+                    help="hero's PokerNow handle or local part (default: %(default)s)")
     a = ap.parse_args()
 
     if a.phh:
         session = os.path.dirname(os.path.dirname(os.path.abspath(a.phh)))
-        sys.stdout.write(render(a.phh, verified_map(os.path.join(session, "conversion_report.json"))))
+        sys.stdout.write(render(a.phh, verified_map(os.path.join(session, "conversion_report.json")),
+                                hero_name=a.hero))
         return
 
     if not a.session:
@@ -210,7 +213,7 @@ def main():
     for f in files:
         name = os.path.basename(f).replace(".phh", ".md")
         try:
-            built = build(f)
+            built = build(f, a.hero)
             if not built["decisions"]:
                 raise SystemExit("no hero decisions after the blinds")
             txt = render(f, vmap, built)

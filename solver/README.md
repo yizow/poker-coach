@@ -73,10 +73,10 @@ No Qt is required for the console branch (pure C++ + fmt + OpenMP).
 
 ```bash
 cd <repo-root>
-python3 solver/scripts/solve.py solver/configs/btn_vs_bb_3bet_KQ6.json
+python3 solver/scripts/solve.py solver/configs/_standing_template.json
 ```
 
-That writes `solver/out/btn_vs_bb_3bet_KQ6.json` and prints the readout.
+That writes `solver/out/standing_template.json` and prints the readout.
 
 Useful flags:
 
@@ -206,7 +206,7 @@ One JSON per spot in `out/<name>.json`:
 
 ## 5. Canonical validation (BTN vs BB, 3-bet pot, KQ6, 100bb, K♣Q♠)
 
-See `solver/out/btn_vs_bb_3bet_KQ6.json` for the full result. Summary:
+Summary (from the original KQ6 validation run):
 
 <!-- RESULT_START -->
 **Result** (0.70% exploitability, 81 iterations, 61s, 20 threads):

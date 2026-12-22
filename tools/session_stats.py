@@ -32,13 +32,13 @@ def wilson(k, n, z=1.96):
     return max(0.0, (c - m) / d), min(1.0, (c + m) / d)
 
 
-def collect(session_dir):
+def collect(session_dir, hero_name=phh_replay.DEFAULT_HERO):
     counts = {m: [0, 0] for m in METRICS}
     pos = {}
     total = dealt = 0
     for f in sorted(glob.glob(os.path.join(session_dir, "phh", "*.phh"))):
         total += 1
-        a = phh_replay.analyse_path(f)
+        a = phh_replay.analyse_path(f, hero_name)
         if a["hero"] is None:
             continue
         dealt += 1
@@ -84,10 +84,10 @@ def collect(session_dir):
     return counts, pos, total, dealt
 
 
-def write(session_dir):
+def write(session_dir, hero_name=phh_replay.DEFAULT_HERO):
     session_dir = session_dir.rstrip("/")
     date = os.path.basename(session_dir).replace("session_", "")
-    counts, pos, total, dealt = collect(session_dir)
+    counts, pos, total, dealt = collect(session_dir, hero_name)
     path = os.path.join(session_dir, "stats.toml")
     lines = [
         f'session = "{date}"',
@@ -136,6 +136,8 @@ def report(rows, title):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--session")
+    ap.add_argument("--hero", default=phh_replay.DEFAULT_HERO,
+                    help="hero's PokerNow handle or local part (default: %(default)s)")
     ap.add_argument("--total", action="store_true")
     ap.add_argument("--compare", nargs=2)
     a = ap.parse_args()
@@ -157,7 +159,7 @@ def main():
 
     dirs = [a.session] if a.session else sorted(glob.glob("sessions/session_*"))
     for d in dirs:
-        path, counts, total, dealt = write(d)
+        path, counts, total, dealt = write(d, a.hero)
         print(f"{path}: {total} hands, {dealt} dealt in")
         for m in METRICS:
             k, n = counts[m]

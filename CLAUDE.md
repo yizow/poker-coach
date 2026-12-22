@@ -30,6 +30,7 @@ Spot configs live in `solver/configs/`; normalized results in `solver/out/`;
 per-solve scratch lands in `solver/work/` and is safe to delete. Solving is manual
 and **heads-up only** — it cannot answer a multiway pot, which is most of this game.
 
-Use `depth200_KQ6.json` and `depth300_KQ6.json` as templates for deep-stack spots.
+Copy `solver/configs/_standing_template.json` for a new spot; raise
+`effective_stack_bb` for deep-stack work.
 The KQ test spot (KcQs on KdQc6h) is two pair, so it does not test a one-pair
 commitment question; build an AA/AK spot for that.
