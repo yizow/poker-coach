@@ -17,9 +17,17 @@ solver/work/
 # Local Claude Code overrides (machine-specific; never commit)
 .claude/settings.local.json
 
-# Personal charts — not distributed; placeholders only
-solver/ranges/user_*.txt
-solver/ranges/proxy_*.txt
+# Personal solver study artifacts — local only. Results are regenerated from
+# a config, charts are hand-built proxies, and spot configs are session-specific.
+# Only the blank standing template is tracked; everything else stays local.
+solver/out/*.json
+solver/configs/*.json
+!solver/configs/_standing_template.json
+solver/ranges/*.txt
+!solver/ranges/btn_open.txt
+!solver/ranges/bb_3bet_vs_btn.txt
+!solver/ranges/bb_call_vs_btn.txt
+!solver/ranges/btn_vs_bb_3bet_call.txt
 solver/ranges/COMPARISON.md
 
 # Personal coaching state — local only
