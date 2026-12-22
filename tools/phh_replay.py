@@ -17,6 +17,24 @@ ACTION_RE = re.compile(r"p(\d+) (f|cc|cbr)(?:\s+(\d+))?$")
 DEAL_HOLE_RE = re.compile(r"d dh p(\d+) (\S+)$")
 DEAL_BOARD_RE = re.compile(r"d db (\S+)$")
 
+# PokerNow player handles carry a room suffix ("eja @ rFpWZWaS7u"); the local
+# part is the player. Callers name the hero explicitly; comparison is
+# case-insensitive because the same player registers as "Eja" in some exports
+# and "eja" in others.
+DEFAULT_HERO = "eja"
+
+
+def player_name(handle):
+    return handle.split(" @")[0].strip()
+
+
+def find_hero(players, hero_name):
+    want = player_name(hero_name).lower()
+    return next(
+        (i for i, p in enumerate(players) if player_name(p).lower() == want),
+        None,
+    )
+
 
 def label(pos):
     return LABELS.get(pos, f"{pos} back")
@@ -48,7 +66,7 @@ def position(i, bb, n):
     return (bb - i) % n if bb is not None else None
 
 
-def trace(path):
+def trace(path, hero_name=DEFAULT_HERO):
     """Return the full replay: meta plus a list of events.
 
     Each event carries the state *before* the action is applied.
@@ -62,7 +80,7 @@ def trace(path):
         antes = (antes + [0] * n)[:n]
     starting = list(h.get("starting_stacks", [0] * n))
     bb = find_bb(blinds)
-    hero = next((i for i, p in enumerate(players) if p.startswith("Eja ")), None)
+    hero = find_hero(players, hero_name)
 
     total = [0] * n
     street = [0] * n
@@ -232,5 +250,5 @@ def analyse(tr):
     return out
 
 
-def analyse_path(path):
-    return analyse(trace(path))
+def analyse_path(path, hero_name=DEFAULT_HERO):
+    return analyse(trace(path, hero_name))
