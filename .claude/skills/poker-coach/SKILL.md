@@ -102,9 +102,8 @@ It is the only place a solve happens; the pipeline never runs one.
   blocker, give each group's modal action, and show a split only when the top
   two actions are close. Include hands the hero does not hold — the point is to
   learn how the range behaves.
-- Configs live in `solver/configs/`. Copy the closest existing one rather than
-  starting from scratch; the depth200/depth300 KQ configs are the templates for
-  deep stacks.
+- Configs live in `solver/configs/`. Copy `_standing_template.json` rather than
+  starting from scratch; raise `effective_stack_bb` for deep stacks.
 - Do not hand the student a per-combo chart. A compact group-level summary is
   the teaching tool; settle the verdict with the solve, then coach the mechanism
   the way everything else is coached.

@@ -4,14 +4,14 @@
 
 ```bash
 cd <repo-root>
-python3 solver/scripts/solve.py solver/configs/btn_vs_bb_3bet_KQ6.json
-# -> prints a readout, writes solver/out/btn_vs_bb_3bet_KQ6.json
+python3 solver/scripts/solve.py solver/configs/_standing_template.json
+# -> prints a readout, writes solver/out/standing_template.json
 ```
 
 ## Add a spot
 
-1. Copy `solver/configs/btn_vs_bb_3bet_KQ6.json` (or `depth200_KQ6.json` /
-   `depth300_KQ6.json` for deep-stack spots).
+1. Copy `solver/configs/_standing_template.json`; raise `effective_stack_bb`
+   for a deep-stack spot.
 2. Edit `spot` (board, `pot_bb`, `effective_stack_bb`, hero hand/position) and
    `tree.bet_sizes` (percent of pot per street, per player).
 3. Point `ranges.ip` / `ranges.oop` at files in `solver/ranges/` (the canonical
